@@ -89,18 +89,6 @@ button:focus-visible,
     margin-bottom: 5px;
 }
 
-.link-block .is-link-pending {
-  margin-top: 5px;
-  margin-bottom: 5px;
-  opacity: 0.55;
-  cursor: not-allowed;
-  box-shadow: none;
-}
-
-.footer-link-pending {
-  color: #94a3b8;
-}
-
 .dnerf {
   font-variant: small-caps;
 }
@@ -127,6 +115,11 @@ button:focus-visible,
 
 .teaser-row + .video-group-title {
   margin-top: 1.25rem;
+}
+
+.title.publication-title,
+.author-list strong {
+  color: #363636;
 }
 
 .title.publication-title {
@@ -170,7 +163,6 @@ button:focus-visible,
 }
 
 .author-list strong {
-  color: #161616;
   font-weight: 700;
 }
 
