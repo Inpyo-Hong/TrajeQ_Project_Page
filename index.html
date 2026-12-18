@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description"
+        content="TrajeQ preserves flow-matching trajectories under low-bit quantization through curvature-adaptive precision and directional bottleneck preservation.">
+  <meta name="keywords" content="TrajeQ, flow matching, video generation, post-training quantization, low-bit quantization, CAQ, DBP">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://inpyo-hong.github.io/TrajeQ_Project_Page/">
+  <title>TrajeQ: Trajectory-Preserving Flow Matching Quantization for Low-Bit Video Generation</title>
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+  <link rel="icon" href="./static/images/TrajeQ.png">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="./static/js/index.js"></script>
+</head>
+<body>
+
+<nav class="navbar project-navbar" role="navigation" aria-label="Main navigation">
+  <div class="container is-max-widescreen project-navbar-inner">
+    <div class="navbar-brand">
+      <a class="navbar-item project-brand" href="#top" aria-label="TrajeQ home">TrajeQ</a>
+      <button class="navbar-burger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="project-navbar-menu">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="project-navbar-menu" class="navbar-menu">
+      <div class="navbar-end">
+        <a class="navbar-item" href="#teaser">Videos</a>
+        <a class="navbar-item" href="#overview">Overview</a>
+        <a class="navbar-item" href="#comparisons">Comparisons</a>
+        <a class="navbar-item" href="#method">Method</a>
+        <a class="navbar-item" href="#results">Results</a>
+        <a class="navbar-item" href="#bibtex">BibTeX</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<section class="hero" id="top">
+  <div class="hero-body">
+    <div class="container is-max-widescreen">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <div class="publication-venue" title="International Conference on Learning Representations">
+            <span class="venue-name">ICLR</span>
+            <span class="venue-year">2027</span>
+          </div>
+          <h1 class="title is-1 publication-title"><span>TrajeQ:</span> Trajectory-Preserving Flow Matching Quantization for <span class="is-nowrap">Low-Bit</span> Video Generation</h1>
+          <div class="is-size-5 publication-authors author-list">
+            <span class="author-block">
+              <a href="https://sites.google.com/view/inpyohong/%ED%99%88"
+                 target="_blank" rel="noopener noreferrer"
+                 aria-label="Inpyo Hong's personal website" title="Personal website"><strong>Inpyo Hong</strong></a>,
+            </span>
+            <span class="author-block">Hyojeong Lee,</span>
+            <span class="author-block">Jeongeun Kim,</span>
+            <span class="author-block">Youngwan Jo,</span>
+            <span class="author-block">Seungyeon Choi,</span>
+            <span class="author-block">
+              <a href="https://delab.yonsei.ac.kr/sanghyun/"
+                 target="_blank" rel="noopener noreferrer"
+                 aria-label="Sanghyun Park's personal website" title="Personal website"><strong>Sanghyun Park</strong></a><sup>*</sup>
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors publication-affiliation">
+            <span class="author-block">
+              <a href="https://cs.yonsei.ac.kr/csai/index.do" target="_blank" rel="noopener noreferrer">Yonsei University</a>
+              <span aria-hidden="true"> &middot; </span>
+              <a href="https://delab.yonsei.ac.kr/" target="_blank" rel="noopener noreferrer">Data Engineering Lab</a>
+            </span>
+          </div>
+
+          <div class="is-size-6 publication-authors">
+            <span class="author-block">
+              <a href="mailto:hip9863@yonsei.ac.kr">hip9863@yonsei.ac.kr</a>,
+              <a href="mailto:sanghyun@yonsei.ac.kr">sanghyun@yonsei.ac.kr</a>
+            </span>
+          </div>
+
+          <div class="is-size-6 publication-authors">
+            <span class="author-block"><sup>*</sup>Corresponding author</span>
+          </div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <!-- Paper on OpenReview. -->
+              <span class="link-block">
+                <a href="https://openreview.net/forum?id=NQMitBFYEQ"
+                   target="_blank" rel="noopener noreferrer"
+                   title="Read the paper on OpenReview"
+                   class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                      <i class="fas fa-file-alt"></i>
+                  </span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <!-- Code Link. -->
+              <span class="link-block">
+                <span class="external-link button is-normal is-rounded is-dark is-link-pending"
+                      aria-disabled="true" title="Code repository coming soon">
+                  <span class="icon">
+                      <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code</span>
+                </span>
+              </span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section id="teaser" aria-label="Generation quality on VBench">
+  <div class="container is-max-widescreen">
+    <h2 class="video-group-title">TrajeQ W6A6</h2>
+    <div class="teaser-row">
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/campsite_trajeQ.webp">
+        <source src="./static/videos/campsite_trajeQ.mp4" type="video/mp4">
+      </video>
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/horse_trajeQ.webp">
+        <source src="./static/videos/horse_trajeQ.mp4" type="video/mp4">
+      </video>
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/ship_trajeQ.webp">
+        <source src="./static/videos/ship_trajeQ.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <h2 class="video-group-title">FP16</h2>
+    <div class="teaser-row">
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/campsite_fp16.webp">
+        <source src="./static/videos/campsite_fp16.mp4" type="video/mp4">
+      </video>
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/horse_fp16.webp">
+        <source src="./static/videos/horse_fp16.mp4" type="video/mp4">
+      </video>
+      <video controls muted loop playsinline preload="none" data-autoplay
+             width="1280" height="768" poster="./static/images/posters/ship_fp16.webp">
+        <source src="./static/videos/ship_fp16.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="overview">
+  <div class="container is-max-desktop">
+    <!-- TL;DR. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">TL;DR</h2>
+        <div class="content has-text-justified">
+          <p style="color: #555; font-size: 1.05rem;">
+            <em><strong>TrajeQ</strong></em> preserves trajectory stability in flow-matching video generation under low-bit quantization through direction-aware precision allocation and selective layer preservation.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- TL;DR. -->
+
+    <!-- Abstract. -->
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            While flow matching (FM) has emerged as a prominent paradigm for high-quality video generation, its significant computational overhead presents a major obstacle to practical implementation. Although post-training quantization (PTQ) is an established approach for efficient generation, existing PTQ methods primarily minimize reconstruction error in a magnitude-centric manner. This objective is misaligned with deterministic FM trajectories, where low-bit quantization introduces velocity-field orientation errors that can compound across integration steps and cause deviations from the full-precision trajectory. To address this issue, we introduce <em><strong>TrajeQ</strong></em> to preserve the geometric integrity of the velocity field and reduce trajectory drift under low-bit quantization. Our approach introduces <em>Curvature-Adaptive Quantization (CAQ)</em> to detect angular shifts across timesteps and mitigate geometric distortion via adaptive precision. We also integrate <em>Directional Bottleneck Preservation (DBP)</em>, a sensitivity-guided precision assignment scheme that retains only the most vulnerable layers in full precision. Experiments demonstrate that <em><strong>TrajeQ</strong></em> achieves state-of-the-art VBench performance and maintains stable video generation under extreme W4A4 and W3A6 quantization regimes where existing methods degrade severely. We provide the code in the supplementary material and additional video results on the <a href="https://anonymous-orange.github.io/" target="_blank" rel="noopener noreferrer">Project Page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- Abstract. -->
+
+    <!-- Figure 1 -->
+    <div class="columns is-centered" style="margin-top: 1rem;">
+      <div class="column is-full">
+        <figure>
+          <div class="dense-figure dense-figure--wide" role="region" tabindex="0" aria-label="Scrollable Figure 1 qualitative comparison">
+            <img src="./static/images/figure-1.jpg" width="6783" height="2446"
+                 alt="Cliff and coastline frames at t = 0, 3 and 5 for FP16, five W3A6 baselines and TrajeQ."
+                 loading="lazy" decoding="async">
+          </div>
+          <figcaption class="paper-figure-caption">
+            <strong>Figure 1.</strong> Qualitative comparison of sampled frames from a single video sequence under extreme W3A6 quantization.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+    <!-- Figure 1 -->
+  </div>
+</section>
+
+<section class="hero is-small" id="precision-sweep">
+  <div class="hero-body" style="padding: 1.5rem 0;">
+    <div class="container is-max-widescreen" style="padding-left: 0; padding-right: 0;">
+      <details class="comparison-details" open>
+        <summary class="comparison-summary">
+          <h2 class="title is-3">Video Quality by Bit Width</h2>
+        </summary>
+        <div class="comparison-details__body">
+
+      <!-- Row 1 -->
+      <div class="columns" style="margin-left: 0; margin-right: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/cliff_fp16.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>FP16</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/cliff_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W6A6</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/cliff_w3a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W3A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="columns" style="margin-top: 0.2rem; margin-left: 0; margin-right: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snowman_fp16.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>FP16</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snowman_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W6A6</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snowman_w3a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W3A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="columns" style="margin-top: 0.2rem; margin-left: 0; margin-right: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/underwater_fp16.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>FP16</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/underwater_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W6A6</strong></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/underwater_w3a6.mp4" type="video/mp4">
+          </video>
+          <p class="video-method-label"><strong>TrajeQ W3A6</strong></p>
+        </div>
+      </div>
+
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="hero is-small" id="comparisons" style="background-color: white;">
+  <div class="hero-body" style="padding: 1.5rem 0;">
+    <div class="container is-max-widescreen" style="padding-left: 0; padding-right: 0;">
+      <details class="comparison-details" open>
+        <summary class="comparison-summary">
+          <h2 class="title is-3">VBench Comparisons</h2>
+        </summary>
+        <div class="comparison-details__body">
+
+      <!-- Row 1: Train -->
+      <div class="columns" style="margin-left: 0; margin-right: 0; margin-bottom: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/train_minmax.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>MinMax W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Volumetric Artifacts</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/train_viditq.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>ViDiT-Q W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Physics Inconsistency</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/train_trajeQ.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>TrajeQ W6A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 2: Flower -->
+      <div class="columns" style="margin-top: 0.5rem; margin-left: 0; margin-right: 0; margin-bottom: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/comparison_flower_minmax.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>MinMax W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Object Missing</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/comparison_flower_viditq.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>ViDiT-Q W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Structural Distortion</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/comparision_flower_trajeQ.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>TrajeQ W6A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 3: Snow Bike (W6A6) -->
+      <div class="columns" style="margin-top: 0.5rem; margin-left: 0; margin-right: 0; margin-bottom: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snow_bike_minmax_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>MinMax W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Temporal Warping</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snow_bike_viditq_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>ViDiT-Q W6A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Scale Inconsistency</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/snow_bike_trajeQ_w6a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>TrajeQ W6A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 4: Space Horse (W4A6) -->
+      <div class="columns" style="margin-top: 0.5rem; margin-left: 0; margin-right: 0; margin-bottom: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/space_horse_minmax_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>MinMax W4A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Color / Compositional Deviation</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/space_horse_viditq_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>ViDiT-Q W4A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Structural Distortion</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/space_horse_trajeQ_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>TrajeQ W4A6</strong></p>
+        </div>
+      </div>
+
+      <!-- Row 5: Skyscraper (W4A6) -->
+      <div class="columns" style="margin-top: 0.5rem; margin-left: 0; margin-right: 0;">
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/skyscraper_minmax_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>MinMax W4A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Contrast Collapse</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem; margin-bottom: 0;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/skyscraper_viditq_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>ViDiT-Q W4A6</strong><br><span style="font-size: 0.85rem; color: #e74c3c;">Structural Blurring</span></p>
+        </div>
+        <div class="column is-one-third" style="padding-left: 0.25rem; padding-right: 0.25rem;">
+          <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+            <source src="./static/videos/skyscraper_trajeQ_w4a6.mp4" type="video/mp4">
+          </video>
+          <p class="has-text-centered" style="margin-top: 0.5rem; margin-bottom: 0;"><strong>TrajeQ W4A6</strong></p>
+        </div>
+      </div>
+
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="hero is-small" id="extreme-w4a4">
+  <div class="hero-body">
+    <div class="container">
+      <details class="comparison-details" open>
+        <summary class="comparison-summary">
+          <h2 class="title is-3">W4A4 Comparisons</h2>
+        </summary>
+        <div class="comparison-details__body">
+      <div class="is-size-6 has-text-justified" style="color: #555; margin-top: 1rem; margin-bottom: 2rem;">
+        <p>
+          Under W4A4, MinMax and SmoothQuant collapse into severe noise, while QuaRot and Q-DiT partially recover structure but retain visible artifacts. ViDiT-Q preserves coarse structure but exhibits luminance and detail degradation. <strong>TrajeQ remains closest to FP16 in visual structure, color fidelity, and temporal coherence.</strong>
+        </p>
+      </div>
+
+      <!-- MinMax Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_minmax_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_minmax_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>MinMax</strong></h3>
+      </div>
+
+      <!-- SmoothQuant Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_smoothq_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_smoothq_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>SmoothQuant</strong></h3>
+      </div>
+
+      <!-- Quarot Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_quarot_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_quarot_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>QuaRot</strong></h3>
+      </div>
+
+      <!-- Q-DiT Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_qdit_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_qdit_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>Q-DiT</strong></h3>
+      </div>
+
+      <!-- ViDiT-Q Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_viditq_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_viditq_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>ViDiT-Q</strong></h3>
+      </div>
+
+      <!-- TrajeQ Row -->
+      <div style="background-color: #f8f9fa; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+        <div class="columns" style="margin-bottom: 0.5rem;">
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"Iron Man flying in the sky"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/ironman_trajeQ_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="column is-half">
+            <p class="has-text-centered" style="margin-bottom: 0.5rem; font-size: 0.9rem; color: #666;"><em>"River"</em></p>
+            <video controls muted loop playsinline preload="none" data-autoplay width="100%">
+              <source src="./static/videos/river_trajeQ_w4a4.mp4" type="video/mp4">
+            </video>
+          </div>
+        </div>
+        <h3 class="subtitle has-text-centered" style="margin-top: 1rem; margin-bottom: 0;"><strong>TrajeQ (Ours)</strong></h3>
+      </div>
+
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="method">
+  <div class="container is-max-widescreen">
+    <h2 class="title is-3 has-text-centered">Method</h2>
+    <p class="method-intro">
+      TrajeQ reduces trajectory drift in deterministic flow matching by adapting activation precision across timesteps and preserving directionally sensitive layers in FP16.
+    </p>
+
+    <figure class="method-figure">
+      <div class="dense-figure dense-figure--wide" role="region" tabindex="0" aria-label="Figure 2, TrajeQ overview">
+        <img src="./static/images/figure-2.jpg" width="6034" height="2679"
+             alt="CAQ adjusts precision over time. DBP ranks layers by directional sensitivity and preserves the highest-ranked layers."
+             loading="lazy" decoding="async">
+      </div>
+      <figcaption class="paper-figure-caption">
+        <strong>Figure 2.</strong> CAQ uses the activation-direction score <em>S</em><sub>dir</sub> to select timesteps for bit boosting.
+        DBP uses directional sensitivity <em>DS</em><sub>ℓ</sub> to select layers for FP16.
+      </figcaption>
+    </figure>
+
+    <figure class="method-figure">
+      <div class="dense-figure dense-figure--wide" role="region" tabindex="0" aria-label="Figure 3, layer sensitivity metrics">
+        <img src="./static/images/figure-3.png" width="2412" height="684"
+             alt="Layer-wise box plots compare mean squared error, angular distance, Hessian trace and directional sensitivity."
+             loading="lazy" decoding="async">
+      </div>
+      <figcaption class="paper-figure-caption">
+        <strong>Figure 3.</strong> Embedding and normalization layers show small absolute errors in (a) and (b).
+        Their high directional sensitivity in (d) reveals how much their activations rotate relative to the squared error.
+      </figcaption>
+    </figure>
+
+    <div class="columns is-variable is-6 method-components">
+      <div class="column">
+        <h3 class="title is-4 has-text-centered">Curvature-Adaptive Quantization (CAQ)</h3>
+        <p>
+          At each quantized layer, CAQ computes <em>S</em><sub>dir</sub>, the cosine distance between consecutive activations, as a proxy for trajectory turning.
+          When <em>S</em><sub>dir</sub> exceeds <strong>τ&nbsp;=&nbsp;0.25</strong>, CAQ adds one activation bit for that layer and timestep.
+        </p>
+        <figure>
+          <img src="./static/images/figure-4.png" width="1856" height="840"
+               alt="Consecutive RGB frame differences and their distributions for nine CAQ thresholds, with 0.25 highlighted in red."
+               loading="lazy" decoding="async">
+          <figcaption class="paper-figure-caption">
+            <strong>Figure 4.</strong> For the prompt shown, τ = 0.25 gives the lowest mean RGB difference between consecutive decoded frames.
+          </figcaption>
+        </figure>
+      </div>
+      <div class="column">
+        <h3 class="title is-4 has-text-centered">Directional Bottleneck Preservation (DBP)</h3>
+        <p>
+          DBP ranks quantizable layers by directional sensitivity <em>DS</em><sub>ℓ</sub>, the stabilized ratio of mean angular error to mean squared error.
+          Under a fixed FP16 budget, it preserves the highest-ranked layers, primarily embedding and adaLN layers accounting for <strong>less than 1% of all parameters</strong>.
+        </p>
+        <figure>
+          <img src="./static/images/figure-5.png" width="1600" height="832"
+               alt="Two vectors of lengths 1.6 and 0.6 rotate through different angles under an orthogonal perturbation of magnitude 0.5."
+               loading="lazy" decoding="async">
+          <figcaption class="paper-figure-caption">
+            <strong>Figure 5.</strong> The same orthogonal perturbation causes a larger change in direction for the shorter vector.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="results">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3 has-text-centered">Experimental Results</h2>
+
+    <figure class="dense-figure paper-table" role="region" tabindex="0" aria-label="Table 1, VBench">
+      <img src="./static/images/table1.png" width="2424" height="1584"
+           alt="Table 1. VBench evaluation with FLUX. At W3A6, TrajeQ scores 90.23 for subject consistency and 38.29 for scene consistency."
+           loading="lazy" decoding="async">
+    </figure>
+
+    <figure class="dense-figure paper-table" role="region" tabindex="0" aria-label="Table 2, OpenSora prompts">
+      <img src="./static/images/table2.png" width="2424" height="1674"
+           alt="Table 2. FLUX on OpenSora prompts. At W3A6, TrajeQ scores 0.3186 CLIPSIM, 0.9971 CLIP-Temp, 61.40 VQA-Aesthetic and 59.29 VQA-Technical, with a warping error of 0.029."
+           loading="lazy" decoding="async">
+    </figure>
+
+    <figure class="visual-ablation">
+      <div class="dense-figure dense-figure--wide" role="region" tabindex="0" aria-label="Figure 6, W4A6 layer ablation">
+        <img src="./static/images/figure-6.png" width="2160" height="595"
+             alt="Four lake scenes compare quantizing both the embedder and normalization layers, the embedder alone, normalization alone, or neither."
+             loading="lazy" decoding="async">
+      </div>
+      <figcaption class="paper-figure-caption">
+        <strong>Figure 6.</strong> At W4A6, quantizing the embedder shifts the colors and quantizing adaLN removes fine texture.
+        Preserving both in FP16 retains the colors and details of the lakeside scene.
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+
+
+
+
+
+<section class="section citation-section" id="bibtex">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3 has-text-centered">BibTeX</h2>
+          <p class="bibtex-note">If you find TrajeQ interesting or useful in your research, please consider citing our work.</p>
+        <div class="bibtex-card">
+          <button id="copy-bibtex" class="button is-small bibtex-copy" type="button" aria-label="Copy BibTeX entry">
+            <span class="icon" aria-hidden="true"><i class="fas fa-copy"></i></span>
+            <span class="bibtex-copy-label" aria-live="polite">Copy</span>
+          </button>
+          <pre class="bibtex-block"><code id="bibtex-entry">@inproceedings{anonymous2026trajeq,
+  title     = {TrajeQ: Trajectory-Preserving Flow Matching Quantization for Low-Bit Video Generation},
+  author    = {Anonymous},
+  booktitle = {Submitted to The Fifteenth International Conference on Learning Representations},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=NQMitBFYEQ},
+  note      = {under review}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered">
+          <p>
+            <a href="https://openreview.net/forum?id=NQMitBFYEQ" target="_blank" rel="noopener noreferrer">Paper</a>
+            &middot;
+            <span class="footer-link-pending" aria-label="Code repository coming soon">Code</span>
+            &middot;
+            <a href="https://github.com/Inpyo-Hong/TrajeQ_Project_Page" target="_blank" rel="noopener noreferrer">Website source</a>
+          </p>
+          <p>
+            This website is licensed under a <a rel="license"
+                                                href="https://creativecommons.org/licenses/by-sa/4.0/">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+          <p>
+            Website template adapted from the
+            <a href="https://github.com/nerfies/nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies project page</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var button = document.getElementById('copy-bibtex');
+    var entry = document.getElementById('bibtex-entry');
+    if (!button || !entry) return;
+
+    button.addEventListener('click', async function () {
+      var copied = false;
+      var text = entry.textContent;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (error) {
+        copied = false;
+      }
+
+      if (!copied) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        textarea.remove();
+      }
+
+      var label = button.querySelector('.bibtex-copy-label');
+      label.textContent = copied ? 'Copied' : 'Copy failed';
+      window.setTimeout(function () {
+        label.textContent = 'Copy';
+      }, 1800);
+    });
+  })();
+</script>
+
+</body>
+</html>
