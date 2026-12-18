@@ -118,7 +118,8 @@ button:focus-visible,
 }
 
 .title.publication-title,
-.author-list strong {
+.author-list strong,
+#top .publication-affiliation a {
   color: #363636;
 }
 
@@ -190,8 +191,7 @@ button:focus-visible,
   line-height: 0;
 }
 
-#top .publication-affiliation a {
-  color: inherit;
+.publication-affiliation a {
   white-space: nowrap;
 }
 
