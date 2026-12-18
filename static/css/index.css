@@ -163,7 +163,8 @@ button:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
-.author-list strong {
+.author-list strong,
+.publication-affiliation a {
   font-weight: 700;
 }
 
