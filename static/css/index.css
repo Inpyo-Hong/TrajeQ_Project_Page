@@ -190,8 +190,8 @@ button:focus-visible,
   line-height: 0;
 }
 
-.publication-affiliation a {
-  color: #363636 !important;
+#top .publication-affiliation a {
+  color: inherit;
   white-space: nowrap;
 }
 
